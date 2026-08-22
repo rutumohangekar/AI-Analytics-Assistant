@@ -3,7 +3,10 @@ from streamlit.testing.v1 import AppTest
 
 def test_app_shows_error_for_missing_api_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.setattr("app.streamlit_app.load_dotenv", lambda *a, **k: None)
+    # Streamlit's AppTest re-executes `from dotenv import load_dotenv` into a fresh
+    # module on every .run(), so a patch on app.streamlit_app.load_dotenv is inert.
+    # Patching the source attribute on dotenv is what actually takes effect.
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: None)
     at = AppTest.from_file("../app/streamlit_app.py", default_timeout=15).run()
     assert any("ANTHROPIC_API_KEY" in e.value for e in at.error)
 
