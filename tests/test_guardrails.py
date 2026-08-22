@@ -42,6 +42,45 @@ def test_non_select_is_unsafe():
     assert is_safe("SHOW TABLES") is False
 
 
+def test_cte_select_is_safe():
+    assert is_safe(
+        "WITH ranked AS (SELECT grade, default_rate_pct FROM loan_portfolio_kpis) "
+        "SELECT * FROM ranked"
+    ) is True
+
+
+def test_read_text_function_is_unsafe():
+    assert is_safe("SELECT content FROM read_text('.env')") is False
+
+
+def test_read_csv_function_is_unsafe():
+    assert is_safe("SELECT * FROM read_csv('data/raw_loans.csv')") is False
+
+
+def test_read_csv_auto_function_is_unsafe():
+    assert is_safe("SELECT * FROM read_csv_auto('data/raw_loans.csv')") is False
+
+
+def test_read_parquet_function_is_unsafe():
+    assert is_safe("SELECT * FROM read_parquet('x.parquet')") is False
+
+
+def test_read_json_function_is_unsafe():
+    assert is_safe("SELECT * FROM read_json('x.json')") is False
+
+
+def test_read_blob_function_is_unsafe():
+    assert is_safe("SELECT * FROM read_blob('x.bin')") is False
+
+
+def test_glob_function_is_unsafe():
+    assert is_safe("SELECT * FROM glob('*.env')") is False
+
+
+def test_sniff_csv_function_is_unsafe():
+    assert is_safe("SELECT * FROM sniff_csv('data/raw_loans.csv')") is False
+
+
 def test_enforce_limit_adds_when_missing():
     assert enforce_limit("SELECT * FROM fct_loans") == "SELECT * FROM fct_loans LIMIT 200"
 

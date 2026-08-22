@@ -9,6 +9,16 @@ Rules: return ONLY the SQL, no prose, no markdown fences. Never write INSERT,
 UPDATE, DELETE, DROP, ALTER, CREATE, or multiple statements. Always SELECT."""
 
 BANNED_KEYWORDS = ["insert", "update", "delete", "drop", "alter", "create", ";"]
+BANNED_FUNCTIONS = [
+    "read_text",
+    "read_blob",
+    "read_csv",
+    "read_csv_auto",
+    "read_parquet",
+    "read_json",
+    "glob",
+    "sniff_csv",
+]
 
 
 def generate_sql(question: str, schema: str, client=None) -> str:
@@ -27,7 +37,11 @@ def generate_sql(question: str, schema: str, client=None) -> str:
 
 def is_safe(sql: str) -> bool:
     low = sql.strip().lower()
-    return low.startswith("select") and not any(b in low for b in BANNED_KEYWORDS)
+    return (
+        low.startswith(("select", "with"))
+        and not any(b in low for b in BANNED_KEYWORDS)
+        and not any(f in low for f in BANNED_FUNCTIONS)
+    )
 
 
 def enforce_limit(sql: str, default_limit: int = 200) -> str:

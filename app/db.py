@@ -13,7 +13,9 @@ Table: fct_loans(loan_amount DOUBLE, term INTEGER, interest_rate DOUBLE, grade T
 def get_connection(db_path: str = DEFAULT_DB_PATH):
     warehouse = os.environ.get("WAREHOUSE", "duckdb")
     if warehouse == "duckdb":
-        return duckdb.connect(db_path, read_only=True)
+        con = duckdb.connect(db_path, read_only=True)
+        con.execute("SET enable_external_access=false")
+        return con
     if warehouse == "bigquery":
         raise NotImplementedError(
             "BigQuery backend is not implemented. Set WAREHOUSE=duckdb, "
